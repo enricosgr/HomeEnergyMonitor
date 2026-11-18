@@ -1,0 +1,56 @@
+# Raspberry Pi deployment: app + PostgreSQL (+ optional Cloudflare Tunnel for remote HTTPS access).
+#   cp .env.example .env   # then edit
+#   docker compose up -d --build
+#   docker compose exec app dotnet EnergyMonitor.Api.dll user add renzo
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      Database__Provider: postgres
+      ConnectionStrings__Default: "Host=db;Database=energy;Username=energy;Password=${POSTGRES_PASSWORD}"
+      Energy__Source: ${ENERGY_SOURCE:-simulator}
+      Energy__PlantKwp: ${PLANT_KWP:-3.0}
+      Energy__ContractW: ${CONTRACT_W:-4500}
+      Energy__PriceImportEurKwh: ${PRICE_IMPORT:-0.25}
+      Energy__PriceExportEurKwh: ${PRICE_EXPORT:-0.10}
+      Energy__SimulatorBackfillDays: ${SIMULATOR_BACKFILL_DAYS:-0}
+      Security__RequireHttps: "true"
+    volumes:
+      - appdata:/data
+    # Expose only on the LAN-facing loopback; remote access goes through the tunnel.
+    ports:
+      - "127.0.0.1:8080:8080"
+    # For a USB-RS485 adapter (Modbus RTU) uncomment:
+    # devices:
+    #   - /dev/ttyUSB0:/dev/ttyUSB0
+    # group_add: [dialout]
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: energy
+      POSTGRES_USER: energy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U energy"]
+      interval: 10s
+      retries: 5
+
+  tunnel:
+    image: cloudflare/cloudflared:2024.12.2
+    restart: unless-stopped
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on: [app]
+
+volumes:
+  appdata:
+  pgdata:

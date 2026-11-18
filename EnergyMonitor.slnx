@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EnergyMonitor.Api/EnergyMonitor.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EnergyMonitor.Tests/EnergyMonitor.Tests.csproj" />
+  </Folder>
+</Solution>

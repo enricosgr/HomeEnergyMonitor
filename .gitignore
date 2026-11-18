@@ -1,0 +1,13 @@
+bin/
+obj/
+node_modules/
+src/EnergyMonitor.Api/wwwroot/
+*.db
+*.db-shm
+*.db-wal
+.env
+backups/
+.vs/
+.idea/
+TestResults/
+*.tsbuildinfo
