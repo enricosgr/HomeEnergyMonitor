@@ -52,9 +52,9 @@ L3 = interrato (per ora non usato).
 
 1. **Trova l'IP del contatore**: dal menu del DME D310 (impostazioni comunicazione, parametro P07.06) oppure
    nella lista dei dispositivi del router. Annota anche la porta (P07.08, di fabbrica 1001) e il protocollo (P07.05).
-2. **Configura**: in `.env` metti `ENERGY_SOURCE=modbus`; in `meter.env` imposta `Energy__Modbus__Host` e
-   `Energy__Modbus__Port`. Se il protocollo del contatore è Modbus RTU invece di Modbus TCP,
-   usa `Energy__Modbus__Mode=rtuovertcp`.
+2. **Configura**: in `.env` metti `ENERGY_SOURCE=modbus` e copia `meter.env.example` in `meter.env`.
+   È già impostato per il contatore di casa (IP 192.168.1.250, porta 1001, protocollo Modbus RTU →
+   `Energy__Modbus__Mode=rtuovertcp`); se cambi IP o protocollo aggiorna quei valori.
 3. **Cancella lo storico simulato** (gli utenti restano):
    `docker compose exec app dotnet EnergyMonitor.Api.dll data clear`
 4. **Riavvia**: `docker compose up -d`. Nei log (`docker compose logs -f app`) non devono comparire errori Modbus.
