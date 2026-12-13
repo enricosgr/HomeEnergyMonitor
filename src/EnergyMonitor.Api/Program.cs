@@ -107,6 +107,14 @@ using (var scope = app.Services.CreateScope())
         Environment.Exit(await UserCli.RunAsync(args[1..], scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>()));
     }
 
+    // Remove all stored energy data (e.g. the simulated history) before switching to a real meter. Users are kept.
+    if (args is ["data", "clear"])
+    {
+        var deleted = await db.Buckets.ExecuteDeleteAsync();
+        Console.WriteLine($"Deleted {deleted} energy records. Restart the app to reset the live totals.");
+        Environment.Exit(0);
+    }
+
     if (energy.Source == "simulator")
         await SimulatorBackfill.RunAsync(db, energy, tz, app.Logger);
 }
