@@ -48,7 +48,7 @@ Si aggiunge una nuova sorgente implementando `IMeterSource` (`src/EnergyMonitor.
 
 ## Sviluppo
 
-Requisiti: .NET 10 SDK, Node 22.
+Requisiti: .NET 10 SDK, Node 22. Su Windows segui la sezione [Avvio su Windows](#avvio-su-windows).
 
 ```bash
 cd frontend && npm install && npm run build && cd ..
@@ -61,6 +61,75 @@ Apri http://127.0.0.1:5080. Per lavorare sul frontend con hot reload: `cd fronte
 (fa da proxy verso il backend sulla porta 5080).
 
 Test: `dotnet test`
+
+### Avvio su Windows
+
+Guida passo passo per provare il sito sul PC Windows con il simulatore (nessun hardware necessario).
+I comandi sono per **PowerShell** (va bene sia Windows PowerShell 5.1 sia PowerShell 7).
+
+**1. Installa i requisiti** (una volta sola). Con winget:
+
+```powershell
+winget install Microsoft.DotNet.SDK.10
+winget install OpenJS.NodeJS.22
+winget install Git.Git
+```
+
+In alternativa scarica gli installer da [dot.net](https://dotnet.microsoft.com/download/dotnet/10.0) e
+[nodejs.org](https://nodejs.org/) (versione 22). Poi **chiudi e riapri PowerShell** e controlla:
+
+```powershell
+dotnet --version   # 10.x
+node --version     # v22.x
+```
+
+> Se `npm` risponde *"l'esecuzione di script è disabilitata nel sistema"*, abilita gli script firmati
+> solo per il tuo utente: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+> (oppure usa `npm.cmd` al posto di `npm`).
+
+**2. Scarica il progetto e compila il frontend:**
+
+```powershell
+git clone https://github.com/enricosgr/HomeEnergyMonitor.git
+cd HomeEnergyMonitor\frontend
+npm install
+npm run build          # genera src\EnergyMonitor.Api\wwwroot
+cd ..\src\EnergyMonitor.Api
+```
+
+**3. Crea l'utente demo.** Non ci sono utenti predefiniti né password scritte nel codice: l'utente si crea
+da riga di comando. Il comando chiede la password a schermo **senza mostrarla** (minimo 12 caratteri):
+
+```powershell
+dotnet run -- user add demo
+```
+
+Non passare la password come argomento e non metterla in `$env:HEM_PASSWORD` dal prompt:
+resterebbe in chiaro nella cronologia di PowerShell. Se la dimentichi: `dotnet run -- user passwd demo`;
+se l'account si blocca dopo 5 tentativi errati: `dotnet run -- user unlock demo`.
+
+**4. Avvia il backend:**
+
+```powershell
+dotnet run --urls http://127.0.0.1:5080
+```
+
+Apri http://127.0.0.1:5080 e accedi con `demo` e la password scelta. In sviluppo l'app usa SQLite
+(`src\EnergyMonitor.Api\energy.db`) e la sorgente `simulator`: al primo avvio genera circa 400 giorni
+di storico finto, quindi può impiegare qualche decina di secondi prima di rispondere.
+Per fermarla: `Ctrl+C`. Per ripartire da zero: ferma l'app e cancella `energy.db` (poi ricrea l'utente).
+
+**Frontend con hot reload (opzionale).** Lascia il backend acceso e in un secondo PowerShell:
+
+```powershell
+cd HomeEnergyMonitor\frontend
+npm run dev
+```
+
+Apri l'indirizzo mostrato da Vite (di solito http://localhost:5173): le chiamate `/api` e `/hubs`
+vengono girate al backend sulla porta 5080.
+
+**Test** (dalla cartella principale del repository): `dotnet test`
 
 ## Installazione sul Raspberry Pi
 
