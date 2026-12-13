@@ -41,6 +41,29 @@ Il collector legge i dati circa ogni secondo da una sorgente configurabile (`Ene
 
 Si aggiunge una nuova sorgente implementando `IMeterSource` (`src/EnergyMonitor.Api/Sources`).
 
+I parametri di collegamento (IP, porta, registri) vanno in `meter.env`, che Docker passa al container:
+`cp meter.env.example meter.env`. Il file di esempio è già compilato per il contatore di casa.
+
+### Collegare il Lovato DME D310 (Modbus via Ethernet)
+
+Nel quadro c'è un **Lovato DME D310 T2** con il modulo **EXM10 13** (interfaccia Ethernet), quindi non serve
+nessun adattatore: il Raspberry legge il contatore dalla rete di casa. Canali: **L1 = scambio**, **L2 = fotovoltaico**,
+L3 = interrato (per ora non usato).
+
+1. **Trova l'IP del contatore**: dal menu del DME D310 (impostazioni comunicazione, parametro P07.06) oppure
+   nella lista dei dispositivi del router. Annota anche la porta (P07.08, di fabbrica 1001) e il protocollo (P07.05).
+2. **Configura**: in `.env` metti `ENERGY_SOURCE=modbus` e copia `meter.env.example` in `meter.env`.
+   È già impostato per il contatore di casa (IP 192.168.1.250, porta 1001, protocollo Modbus RTU →
+   `Energy__Modbus__Mode=rtuovertcp`); se cambi IP o protocollo aggiorna quei valori.
+3. **Cancella lo storico simulato** (gli utenti restano):
+   `docker compose exec app dotnet EnergyMonitor.Api.dll data clear`
+4. **Riavvia**: `docker compose up -d`. Nei log (`docker compose logs -f app`) non devono comparire errori Modbus.
+5. **Controlla il segno**: di notte (FV a zero) la potenza di rete nel sito deve essere positiva (prelievo).
+   Se è negativa, metti `Energy__Modbus__GridPower__Sign=-1` in `meter.env`.
+
+Se MyMonitor sta già leggendo il contatore, conviene verificare che l'EXM10 13 accetti una seconda connessione;
+in caso contrario le letture falliscono a intermittenza e lo si vede nei log.
+
 > **Come capire come MyMonitor riceve i dati oggi:** dal browser (F12 → Rete) si vede solo come la pagina
 > legge dal server di MyMonitor, non come il contatore invia i dati al server. Per quello bisogna cercare nel quadro
 > un datalogger/gateway collegato al DME310 (spesso via RS485) e annotarne marca e modello, o guardare nella lista dei dispositivi del router.

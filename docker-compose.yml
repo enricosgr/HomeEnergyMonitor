@@ -8,6 +8,10 @@ services:
     restart: unless-stopped
     depends_on:
       db: { condition: service_healthy }
+    # Meter connection settings (IP, port, registers): cp meter.env.example meter.env
+    env_file:
+      - path: meter.env
+        required: false
     environment:
       Database__Provider: postgres
       ConnectionStrings__Default: "Host=db;Database=energy;Username=energy;Password=${POSTGRES_PASSWORD}"

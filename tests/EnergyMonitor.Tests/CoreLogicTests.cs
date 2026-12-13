@@ -65,4 +65,14 @@ public class CoreLogicTests
         Assert.Equal(1.5, ModbusMeterSource.Decode([0x3FC0, 0x0000], new RegisterOptions { Type = "float32" }));
         Assert.Equal(-1, ModbusMeterSource.Decode([0xFFFF], new RegisterOptions { Type = "int16" }));
     }
+
+    [Fact]
+    public void ModbusDecode_LovatoDmeD310Example()
+    {
+        // Example from the Lovato DMED manual: L2 active power reply 00 01 FB 00 = 1297.92 W (unit W/100).
+        var r = new RegisterOptions { Type = "int32", Scale = 0.01 };
+        Assert.Equal(1297.92, ModbusMeterSource.Decode([0x0001, 0xFB00], r) * r.Scale, 6);
+        // Export on L1 is a negative signed long: -100.20 W.
+        Assert.Equal(-100.2, ModbusMeterSource.Decode([0xFFFF, 0xD8DC], r) * r.Scale, 6);
+    }
 }

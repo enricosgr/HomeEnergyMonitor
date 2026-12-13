@@ -21,13 +21,18 @@ public class EnergyOptions
 
 public class ModbusOptions
 {
-    /// <summary>"rtu" (USB-RS485 adapter) or "tcp" (Modbus TCP gateway).</summary>
+    /// <summary>
+    /// "rtu" (USB-RS485 adapter), "tcp" (Modbus TCP gateway) or "rtuovertcp"
+    /// (Modbus RTU frames over a raw TCP socket, e.g. Lovato EXM10 13 with the meter protocol set to RTU).
+    /// </summary>
     public string Mode { get; set; } = "rtu";
     public string SerialPort { get; set; } = "/dev/ttyUSB0";
     public int BaudRate { get; set; } = 9600;
     public string Host { get; set; } = "192.168.1.50";
     public int Port { get; set; } = 502;
     public byte SlaveId { get; set; } = 1;
+    /// <summary>Connect/read/write timeout in milliseconds.</summary>
+    public int TimeoutMs { get; set; } = 2000;
     /// <summary>Register map — check the meter manual (DME310 / other).</summary>
     public RegisterOptions GridPower { get; set; } = new();
     public RegisterOptions? PvPower { get; set; }

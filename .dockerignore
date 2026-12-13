@@ -6,3 +6,4 @@ src/EnergyMonitor.Api/wwwroot
 .git
 .env
 backups
+meter.env

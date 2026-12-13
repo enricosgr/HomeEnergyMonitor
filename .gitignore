@@ -11,3 +11,4 @@ backups/
 .idea/
 TestResults/
 *.tsbuildinfo
+meter.env
